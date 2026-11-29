@@ -10,6 +10,7 @@
 [![Open issues](https://img.shields.io/github/issues/cyle16/KlavyeRGB)](https://github.com/cyle16/KlavyeRGB/issues)
 [![Open pull requests](https://img.shields.io/github/issues-pr/cyle16/KlavyeRGB)](https://github.com/cyle16/KlavyeRGB/pulls)
 [![Last commit](https://img.shields.io/github/last-commit/cyle16/KlavyeRGB)](https://github.com/cyle16/KlavyeRGB/commits/main)
+[![Code: C# (.NET Framework 4)](https://img.shields.io/badge/code-C%23%20(.NET%20Framework%204)-178600)](CONTRIBUTING.md#development-setup)
 [![Code size](https://img.shields.io/github/languages/code-size/cyle16/KlavyeRGB)](https://github.com/cyle16/KlavyeRGB/tree/main/src)
 
 [🇹🇷 Türkçe](README.md) | 🇬🇧 English
