@@ -10,6 +10,7 @@
 [![Açık issue](https://img.shields.io/github/issues-raw/cyle16/KlavyeRGB?label=a%C3%A7%C4%B1k%20issue)](https://github.com/cyle16/KlavyeRGB/issues)
 [![Açık PR](https://img.shields.io/github/issues-pr-raw/cyle16/KlavyeRGB?label=a%C3%A7%C4%B1k%20PR)](https://github.com/cyle16/KlavyeRGB/pulls)
 [![Son commit](https://img.shields.io/github/last-commit/cyle16/KlavyeRGB?label=son%20commit)](https://github.com/cyle16/KlavyeRGB/commits/main)
+[![Kod boyutu](https://img.shields.io/github/languages/code-size/cyle16/KlavyeRGB?label=kod%20boyutu)](https://github.com/cyle16/KlavyeRGB/tree/main/src)
 
 🇹🇷 Türkçe | [🇬🇧 English](README.en.md)
 
