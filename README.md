@@ -5,6 +5,7 @@
 [![Dil: Türkçe | English](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e%20%7C%20English-2EA44F)](README.en.md)
 [![Lisans: MIT](https://img.shields.io/github/license/cyle16/KlavyeRGB?label=lisans)](LICENSE)
 [![İndirme](https://img.shields.io/github/downloads/cyle16/KlavyeRGB/total?label=indirme)](https://github.com/cyle16/KlavyeRGB/releases)
+[![Yıldız](https://img.shields.io/github/stars/cyle16/KlavyeRGB?style=flat&label=y%C4%B1ld%C4%B1z)](https://github.com/cyle16/KlavyeRGB/stargazers)
 
 🇹🇷 Türkçe | [🇬🇧 English](README.en.md)
 
