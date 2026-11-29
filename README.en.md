@@ -82,6 +82,10 @@ Output: `build\KlavyeRGB.exe`, plus `dist\KlavyeRGB-Kurulum-x.y.z.exe` (installe
 
 The keyboard is controlled through command 103 of the Clevo DCHU interface. The command takes 4 bytes: `[G, R, B, 0xF0]` for color (on 3-zone keyboards, 0xF1/0xF2 select the center/right zone) and `[brightness 0-255, 0, 0, 0xF4]` for brightness. The keyboard's built-in hardware effects did not work on the tested model, so all effects are generated in software at about 30 frames per second.
 
+## Contributing
+
+To test on your laptop, report a bug, or send code, see [CONTRIBUTING.md](CONTRIBUTING.md#english).
+
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md#english) for what changed in each release.

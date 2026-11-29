@@ -82,6 +82,10 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 Klavye, Clevo DCHU arayüzündeki 103 numaralı komutla kontrol edilir. Komut 4 bayt alır: `[G, R, B, 0xF0]` (renk; 3 bölgeli klavyelerde 0xF1/0xF2 orta/sağ bölge) ve `[parlaklık 0-255, 0, 0, 0xF4]` (parlaklık). Klavyenin kendi donanım efektleri test edilen modelde çalışmadığı için tüm efektler yazılımla, saniyede ~30 kare olarak üretilir.
 
+## Katkıda bulunmak
+
+Laptopunda test etmek, hata bildirmek ya da kod göndermek için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bak.
+
 ## Değişiklik geçmişi
 
 Her sürümde nelerin değiştiğini [CHANGELOG.md](CHANGELOG.md) dosyasında bulabilirsin.
