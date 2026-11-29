@@ -1,0 +1,79 @@
+# Klavye RGB Stüdyo
+
+Clevo tabanlı laptoplar (Monster Abra, bazı Monster Tulpar modelleri ve aynı Clevo altyapısını kullanan diğer markalar) için **klavye RGB efekt programı**.
+
+Laptopunun kendi yazılımında yalnızca sabit renk varsa, bu program klavyene 18 efekt kazandırır.
+
+> ⚠️ Bu program **resmi bir Monster veya Clevo uygulaması değildir** ve bu şirketlerle bir bağlantısı yoktur. Kullanım kendi sorumluluğundadır.
+
+## Efektler
+
+| Grup | Efektler |
+|---|---|
+| Renk akışı | Gökkuşağı, Sıralı Gökkuşağı, Renk Geçişi (kendi 4 rengin), Rastgele |
+| Seçtiğin renkle | Sabit Renk, Nefes, Yanıp Sönme, Kalp Atışı, Tempo |
+| Hareketli | Dans (disko), Flaş, Ateş, Polis |
+| Tuşlara tepki | Yazarken Parla, Tuş Gökkuşağı, Tuş Gökkuşağı Parla |
+| Sisteme tepki | CPU Yükü (yeşil → kırmızı), Ekran Rengi (ekrandaki baskın rengi yansıtır) |
+
+Ayrıca: parlaklık ve hız ayarı, sistem tepsisi menüsü, Windows ile başlatma, uykudan uyanınca ayarları yeniden uygulama ve **3 bölgeli klavye** desteği (sol/orta/sağ bölgesi olan modellerde gökkuşağı bölgeler arasında akar).
+
+## Kurulum
+
+1. [Releases](../../releases) sayfasından `KlavyeRGB-Kurulum-x.y.z.exe` dosyasını indir.
+2. Çalıştır ve **Kur**'a bas. Yönetici izni gerekmez. Masaüstü ve Başlat menüsü kısayolları otomatik oluşturulur.
+3. Windows "bilinmeyen yayımcı" (SmartScreen) uyarısı verirse **Ek bilgi → Yine de çalıştır** de. Program imzalı olmadığı için bu uyarı normaldir.
+
+Kaldırmak için: **Ayarlar → Uygulamalar → Yüklü uygulamalar → Klavye RGB Stüdyo → Kaldır**.
+
+Kurulum istemiyorsan `KlavyeRGB-x.y.z.zip` dosyasını indirip içindeki `KlavyeRGB.exe`'yi doğrudan çalıştırabilirsin (taşınabilir sürüm).
+
+Sessiz kurulum: `KlavyeRGB-Kurulum-x.y.z.exe /silent`
+
+**Gereksinimler:** Windows 10/11 (64 bit). Laptopun **Clevo Control Center** ve klavye sürücülerinin kurulu olması gerekir; Monster laptoplarda bunlar fabrikadan kurulu gelir. Program, laptopta zaten bulunan `InsydeDCHU.dll` sürücü kütüphanesini kendisi bulur. Bu dosya Clevo'ya aittir ve programla birlikte **dağıtılmaz**.
+
+## Desteklenen laptoplar
+
+| Durum | Model |
+|---|---|
+| ✅ Test edildi | Monster Abra A5 V17.2 (tek bölge) |
+| 🟡 Büyük ihtimalle çalışır | Clevo Control Center kullanan diğer Abra / Tulpar modelleri |
+| 🟡 Deneysel | 3 bölgeli Clevo klavyeler ("3 bölgeli klavye" seçeneğiyle) |
+| ❌ Desteklenmiyor (şimdilik) | Tuş başına RGB (ITE denetleyicili) klavyeler, Tongfang/Uniwill tabanlı modeller |
+
+Laptopunda çalışmıyorsa programdaki **Tanılama raporu** düğmesine bas (program açılmıyorsa açılışta çıkan soruya "Evet" de). Masaüstüne kaydedilen `KlavyeRGB-tanilama.txt` dosyasını bir *issue* açarak paylaş. Raporda kişisel bilgi yoktur, sadece laptop modeli ve donanım kimlikleri bulunur.
+
+## Sık sorulanlar
+
+**Her tuşu ayrı renkte yakabilir miyim?**
+Sadece klavyen tuş başına RGB destekliyorsa. Çoğu Abra modelinde klavye tek bölgelidir, yani tüm tuşlar aynı rengi paylaşır. Bu donanım sınırıdır.
+
+**Efektler program kapalıyken de çalışır mı?**
+Hayır. Efektler program tarafından üretilir. Program kapanınca klavye son rengini korur. "Kapatınca tepside çalış" ve "Windows ile başlat" seçenekleriyle arka planda çalışmasını sağlayabilirsin.
+
+**Antivirüs uyarı verdi.**
+"Yazarken" efektleri tuş basışlarını algılamak için bir klavye kancası kullanır. Program sadece *bir tuşa basıldığını* öğrenir; hangi tuşa basıldığını okumaz ve hiçbir şey kaydetmez. Kanca yalnızca bu efektler seçiliyken etkindir. Kaynak kodunun tamamı `src/KlavyeRGB.cs` dosyasındadır.
+
+**Clevo'nun kendi "LED Keyboard Setting" uygulamasıyla birlikte kullanabilir miyim?**
+İkisi aynı anda çalışırsa birbirinin ayarını ezer. Bu programı kullanırken diğerini kapalı tut.
+
+**Ayarlar nerede saklanıyor?**
+`%APPDATA%\KlavyeRGB\ayarlar.ini`
+
+## Derleme
+
+Ek araç gerekmez, Windows ile gelen .NET Framework derleyicisi kullanılır:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+Çıktı: `build\KlavyeRGB.exe` ve dağıtım için `dist\KlavyeRGB-x.y.z.zip`.
+
+## Teknik not
+
+Klavye, Clevo DCHU arayüzündeki 103 numaralı komutla kontrol edilir. Komut 4 bayt alır: `[G, R, B, 0xF0]` (renk; 3 bölgeli klavyelerde 0xF1/0xF2 orta/sağ bölge) ve `[parlaklık 0-255, 0, 0, 0xF4]` (parlaklık). Klavyenin kendi donanım efektleri test edilen modelde çalışmadığı için tüm efektler yazılımla, saniyede ~30 kare olarak üretilir.
+
+## Lisans
+
+MIT. Ayrıntılar için `LICENSE` dosyasına bak.

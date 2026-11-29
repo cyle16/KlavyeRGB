@@ -1,0 +1,7 @@
+build/
+dist/
+KlavyeRGB/
+*.exe
+InsydeDCHU.dll
+ayarlar.ini
+KlavyeRGB-tanilama.txt
