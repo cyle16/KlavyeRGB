@@ -6,6 +6,7 @@
 [![License: MIT](https://img.shields.io/github/license/cyle16/KlavyeRGB)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/cyle16/KlavyeRGB/total)](https://github.com/cyle16/KlavyeRGB/releases)
 [![Stars](https://img.shields.io/github/stars/cyle16/KlavyeRGB?style=flat)](https://github.com/cyle16/KlavyeRGB/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/cyle16/KlavyeRGB)](https://github.com/cyle16/KlavyeRGB/commits/main)
 
 [🇹🇷 Türkçe](README.md) | 🇬🇧 English
 
