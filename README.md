@@ -23,7 +23,7 @@ Laptopunun kendi yazılımında yalnızca sabit renk varsa, bu program klavyene 
 
 **[⬇ İndir (kurulum dosyası)](https://github.com/cyle16/KlavyeRGB/releases/latest)**
 
-![Klavye RGB Stüdyo ekran görüntüsü](docs/ekran.png)
+![Klavye RGB Stüdyo ekran görüntüsü](docs/ekran-tr.png)
 
 > ⚠️ Bu program **resmi bir Monster veya Clevo uygulaması değildir** ve bu şirketlerle bir bağlantısı yoktur. Kullanım kendi sorumluluğundadır.
 >
