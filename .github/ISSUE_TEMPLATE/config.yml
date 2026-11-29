@@ -3,6 +3,9 @@ contact_links:
   - name: "⬇ En son sürümü indir / Download the latest version"
     url: https://github.com/cyle16/KlavyeRGB/releases/latest
     about: "Sorun bildirmeden önce en son sürümü denediğinden emin ol. / Make sure you're on the latest version before reporting."
+  - name: "🔒 Güvenlik açığı bildir / Report a security vulnerability"
+    url: https://github.com/cyle16/KlavyeRGB/security/advisories/new
+    about: "Güvenlik açıklarını herkese açık issue yerine buradan gizlice bildir. / Report security issues privately here instead of a public issue."
   - name: "📖 Sık sorulanlar / FAQ"
     url: https://github.com/cyle16/KlavyeRGB#sık-sorulanlar
     about: "Her tuş ayrı renk, antivirüs uyarısı, ayarların yeri ve daha fazlası. / Per-key colors, antivirus warnings, where settings live, and more."
