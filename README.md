@@ -1,5 +1,6 @@
 # Klavye RGB Stüdyo
 
+[![Sürüm](https://img.shields.io/github/v/release/cyle16/KlavyeRGB?label=s%C3%BCr%C3%BCm)](https://github.com/cyle16/KlavyeRGB/releases/latest)
 [![Lisans: MIT](https://img.shields.io/github/license/cyle16/KlavyeRGB?label=lisans)](LICENSE)
 [![İndirme](https://img.shields.io/github/downloads/cyle16/KlavyeRGB/total?label=indirme)](https://github.com/cyle16/KlavyeRGB/releases)
 
