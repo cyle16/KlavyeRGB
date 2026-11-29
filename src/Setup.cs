@@ -76,6 +76,16 @@ namespace KlavyeRGBSetup
         public static string StartMenuShortcut { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), ShortcutName); } }
         public static string SettingsDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KlavyeRGB"); } }
 
+        // Güncellemede kullanıcının "Windows ile başlat" tercihini korumak için
+        public static bool AutostartEnabled
+        {
+            get
+            {
+                try { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue(RunName) != null; }
+                catch { return false; }
+            }
+        }
+
         // Bu laptopta Clevo klavye sürücüsü var mı? (Sadece uyarı için; kurulumu engellemez.)
         public static bool ClevoDriverFound()
         {
@@ -254,7 +264,7 @@ namespace KlavyeRGBSetup
 
             chkDesktop = MakeCheck(L.T("Masaüstüne kısayol oluştur", "Create a desktop shortcut"), 24, 230, true);
             chkStart = MakeCheck(L.T("Başlat menüsüne ekle", "Add to the Start menu"), 24, 258, true);
-            chkAuto = MakeCheck(L.T("Windows açılınca otomatik başlat (sistem tepsisinde)", "Start automatically with Windows (in the system tray)"), 24, 286, false);
+            chkAuto = MakeCheck(L.T("Windows açılınca otomatik başlat (sistem tepsisinde)", "Start automatically with Windows (in the system tray)"), 24, 286, Info.AutostartEnabled);
             chkLaunch = MakeCheck(L.T("Kurulumdan sonra programı aç", "Launch the app after setup"), 24, 314, true);
 
             bool supported = Info.ClevoDriverFound();
@@ -384,7 +394,7 @@ namespace KlavyeRGBSetup
             }
             if (silent)
             {
-                try { Ops.Install(Info.DefaultDir, true, true, false); return 0; }
+                try { Ops.Install(Info.DefaultDir, true, true, Info.AutostartEnabled); return 0; }
                 catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 3; }
             }
             Application.Run(new SetupForm());
