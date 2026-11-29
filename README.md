@@ -11,6 +11,8 @@ Laptopunun kendi yazılımında yalnızca sabit renk varsa, bu program klavyene 
 ![Klavye RGB Stüdyo ekran görüntüsü](docs/ekran.png)
 
 > ⚠️ Bu program **resmi bir Monster veya Clevo uygulaması değildir** ve bu şirketlerle bir bağlantısı yoktur. Kullanım kendi sorumluluğundadır.
+>
+> 🌐 Program ve kurulum **Türkçe ve İngilizce** kullanılabilir. İlk açılışta Windows'un diline göre seçilir; istediğin zaman sağ üstteki 🌐 düğmesiyle değiştirebilirsin.
 
 ## Efektler
 
@@ -22,7 +24,7 @@ Laptopunun kendi yazılımında yalnızca sabit renk varsa, bu program klavyene 
 | Tuşlara tepki | Yazarken Parla, Tuş Gökkuşağı, Tuş Gökkuşağı Parla |
 | Sisteme tepki | CPU Yükü (yeşil → kırmızı), Ekran Rengi (ekrandaki baskın rengi yansıtır) |
 
-Ayrıca: parlaklık ve hız ayarı, sistem tepsisi menüsü, Windows ile başlatma, uykudan uyanınca ayarları yeniden uygulama ve **3 bölgeli klavye** desteği (sol/orta/sağ bölgesi olan modellerde gökkuşağı bölgeler arasında akar).
+Ayrıca: Türkçe / İngilizce arayüz, parlaklık ve hız ayarı, sistem tepsisi menüsü, Windows ile başlatma, uykudan uyanınca ayarları yeniden uygulama ve **3 bölgeli klavye** desteği (sol/orta/sağ bölgesi olan modellerde gökkuşağı bölgeler arasında akar).
 
 ## Kurulum
 

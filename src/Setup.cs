@@ -1,4 +1,4 @@
-// Klavye RGB Stüdyo - kurulum / kaldırma programı.
+﻿// Klavye RGB Stüdyo - kurulum / kaldırma programı.
 // Program (KlavyeRGB.exe) bu dosyanın içine gömülüdür. Yönetici izni gerekmez: kullanıcı klasörüne kurar.
 //   KlavyeRGB-Kurulum.exe              -> kurulum penceresi
 //   KlavyeRGB-Kurulum.exe /silent      -> sessiz kurulum (varsayılan seçeneklerle)
@@ -18,15 +18,35 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("FeLic")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 FeLic")]
 [assembly: AssemblyDescription("Klavye RGB Stüdyo kurulum programı")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace KlavyeRGBSetup
 {
+    // Dil: önce programın kayıtlı ayarı (ayarlar.ini içindeki dil=), yoksa Windows dili
+    static class L
+    {
+        public static bool En;
+        public static string T(string tr, string en) { return En ? en : tr; }
+        public static void Detect()
+        {
+            string lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? "tr" : "en";
+            try
+            {
+                string ini = Path.Combine(Info.SettingsDir, "ayarlar.ini");
+                if (File.Exists(ini))
+                    foreach (string line in File.ReadAllLines(ini))
+                        if (line.StartsWith("dil=")) { string v = line.Substring(4).Trim(); if (v == "tr" || v == "en") lang = v; }
+            }
+            catch { }
+            En = lang == "en";
+        }
+    }
+
     static class Info
     {
         public const string AppName = "Klavye RGB Stüdyo";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
         public const string ExeName = "KlavyeRGB.exe";
         public const string ProcName = "KlavyeRGB";
         public const string UninstallExe = "Kaldir.exe";
@@ -89,7 +109,7 @@ namespace KlavyeRGBSetup
         {
             using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource))
             {
-                if (s == null) throw new Exception("Kurulum dosyası bozuk: '" + resource + "' bulunamadı.");
+                if (s == null) throw new Exception(L.T("Kurulum dosyası bozuk: '", "The setup file is corrupt: '") + resource + L.T("' bulunamadı.", "' not found."));
                 using (var f = File.Create(dest)) s.CopyTo(f);
             }
         }
@@ -128,9 +148,10 @@ namespace KlavyeRGBSetup
             if (!string.Equals(Path.GetFullPath(self), Path.GetFullPath(uninst), StringComparison.OrdinalIgnoreCase))
                 File.Copy(self, uninst, true);
 
-            if (desktop) CreateShortcut(Info.DesktopShortcut, exe, "", "Klavye RGB efektleri");
+            string desc = L.T("Klavye RGB efektleri", "Keyboard RGB effects");
+            if (desktop) CreateShortcut(Info.DesktopShortcut, exe, "", desc);
             else TryDelete(Info.DesktopShortcut);
-            if (startMenu) CreateShortcut(Info.StartMenuShortcut, exe, "", "Klavye RGB efektleri");
+            if (startMenu) CreateShortcut(Info.StartMenuShortcut, exe, "", desc);
             else TryDelete(Info.StartMenuShortcut);
 
             using (var k = Registry.CurrentUser.CreateSubKey(Info.RunKey))
@@ -163,7 +184,8 @@ namespace KlavyeRGBSetup
             string dir = Info.PreviousDir;
             if (string.IsNullOrEmpty(dir)) dir = Path.GetDirectoryName(Application.ExecutablePath);
 
-            if (!silent && MessageBox.Show(Info.AppName + " bilgisayardan kaldırılsın mı?", Info.AppName + " - Kaldır",
+            string title = Info.AppName + L.T(" - Kaldır", " - Uninstall");
+            if (!silent && MessageBox.Show(L.T(Info.AppName + " bilgisayardan kaldırılsın mı?", "Uninstall " + Info.AppName + " from this computer?"), title,
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 1;
 
             StopApp();
@@ -173,7 +195,7 @@ namespace KlavyeRGBSetup
             try { Registry.CurrentUser.DeleteSubKeyTree(Info.UninstallKey, false); } catch { }
 
             bool removeSettings = !silent && Directory.Exists(Info.SettingsDir) &&
-                MessageBox.Show("Kayıtlı ayarların (renkler, efekt seçimi) da silinsin mi?", Info.AppName + " - Kaldır",
+                MessageBox.Show(L.T("Kayıtlı ayarların (renkler, efekt seçimi) da silinsin mi?", "Also delete your saved settings (colors, selected effect)?"), title,
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
             if (removeSettings) { try { Directory.Delete(Info.SettingsDir, true); } catch { } }
 
@@ -188,7 +210,7 @@ namespace KlavyeRGBSetup
             }
             catch { }
 
-            if (!silent) MessageBox.Show(Info.AppName + " kaldırıldı.", Info.AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (!silent) MessageBox.Show(L.T(Info.AppName + " kaldırıldı.", Info.AppName + " has been uninstalled."), Info.AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return 0;
         }
     }
@@ -208,7 +230,7 @@ namespace KlavyeRGBSetup
         {
             SuspendLayout();
             AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
-            Text = Info.AppName + " " + Info.Version + " - Kurulum";
+            Text = Info.AppName + " " + Info.Version + L.T(" - Kurulum", " - Setup");
             Font = new Font("Segoe UI", 9.5f); BackColor = Bg; ForeColor = Text1;
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; MinimizeBox = true;
             StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(560, 430);
@@ -216,35 +238,38 @@ namespace KlavyeRGBSetup
 
             var header = new HeaderPanel(); header.Location = new Point(0, 0); header.Size = new Size(560, 96); Controls.Add(header);
 
-            Add(new Label { Text = "Clevo tabanlı laptoplar (Monster Abra, Tulpar vb.) için klavye RGB efektleri.\nYönetici izni gerekmez; sadece senin kullanıcı hesabına kurulur.",
+            Add(new Label { Text = L.T("Clevo tabanlı laptoplar (Monster Abra, Tulpar vb.) için klavye RGB efektleri.\nYönetici izni gerekmez; sadece senin kullanıcı hesabına kurulur.",
+                    "Keyboard RGB effects for Clevo-based laptops (Monster Abra, Tulpar, etc.).\nNo administrator rights needed; installs for your user account only."),
                 Location = new Point(24, 112), Size = new Size(512, 40), ForeColor = Muted });
 
-            Add(new Label { Text = "KURULUM KLASÖRÜ", Location = new Point(24, 164), AutoSize = true, ForeColor = Muted, Font = new Font("Segoe UI Semibold", 8.5f) });
+            Add(new Label { Text = L.T("KURULUM KLASÖRÜ", "INSTALL FOLDER"), Location = new Point(24, 164), AutoSize = true, ForeColor = Muted, Font = new Font("Segoe UI Semibold", 8.5f) });
             dirBox = new TextBox { Text = Info.DefaultDir, Location = new Point(24, 186), Size = new Size(410, 26), BackColor = Panel, ForeColor = Text1, BorderStyle = BorderStyle.FixedSingle };
             Add(dirBox);
-            browseBtn = MakeButton("Değiştir…", new Point(442, 184), new Size(94, 28), false);
+            browseBtn = MakeButton(L.T("Değiştir…", "Browse…"), new Point(442, 184), new Size(94, 28), false);
             browseBtn.Click += delegate
             {
-                using (var d = new FolderBrowserDialog { Description = "Kurulum klasörünü seç", SelectedPath = dirBox.Text })
+                using (var d = new FolderBrowserDialog { Description = L.T("Kurulum klasörünü seç", "Choose the install folder"), SelectedPath = dirBox.Text })
                     if (d.ShowDialog(this) == DialogResult.OK) dirBox.Text = Path.Combine(d.SelectedPath, "Klavye RGB Studyo");
             };
 
-            chkDesktop = MakeCheck("Masaüstüne kısayol oluştur", 24, 230, true);
-            chkStart = MakeCheck("Başlat menüsüne ekle", 24, 258, true);
-            chkAuto = MakeCheck("Windows açılınca otomatik başlat (sistem tepsisinde)", 24, 286, false);
-            chkLaunch = MakeCheck("Kurulumdan sonra programı aç", 24, 314, true);
+            chkDesktop = MakeCheck(L.T("Masaüstüne kısayol oluştur", "Create a desktop shortcut"), 24, 230, true);
+            chkStart = MakeCheck(L.T("Başlat menüsüne ekle", "Add to the Start menu"), 24, 258, true);
+            chkAuto = MakeCheck(L.T("Windows açılınca otomatik başlat (sistem tepsisinde)", "Start automatically with Windows (in the system tray)"), 24, 286, false);
+            chkLaunch = MakeCheck(L.T("Kurulumdan sonra programı aç", "Launch the app after setup"), 24, 314, true);
 
             bool supported = Info.ClevoDriverFound();
             statusLabel = Add(new Label
             {
                 Location = new Point(24, 346), Size = new Size(512, 36),
                 ForeColor = supported ? Muted : Warn,
-                Text = supported ? "✓ Bu laptopta Clevo klavye sürücüsü bulundu."
-                                 : "⚠ Bu laptopta Clevo klavye sürücüsü bulunamadı. Program bu bilgisayarda çalışmayabilir.\n   (Laptop üreticinin Control Center / klavye sürücülerini kurmayı dene.)"
+                Text = supported
+                    ? L.T("✓ Bu laptopta Clevo klavye sürücüsü bulundu.", "✓ A Clevo keyboard driver was found on this laptop.")
+                    : L.T("⚠ Bu laptopta Clevo klavye sürücüsü bulunamadı. Program bu bilgisayarda çalışmayabilir.\n   (Laptop üreticinin Control Center / klavye sürücülerini kurmayı dene.)",
+                          "⚠ No Clevo keyboard driver was found on this laptop. The app may not work on this computer.\n   (Try installing your manufacturer's Control Center / keyboard drivers.)")
             });
 
-            installBtn = MakeButton("Kur", new Point(330, 386), new Size(110, 34), true);
-            cancelBtn = MakeButton("İptal", new Point(448, 386), new Size(88, 34), false);
+            installBtn = MakeButton(L.T("Kur", "Install"), new Point(330, 386), new Size(110, 34), true);
+            cancelBtn = MakeButton(L.T("İptal", "Cancel"), new Point(448, 386), new Size(88, 34), false);
             installBtn.Click += delegate { if (done) Finish(); else DoInstall(); };
             cancelBtn.Click += delegate { Close(); };
             AcceptButton = installBtn;
@@ -273,25 +298,28 @@ namespace KlavyeRGBSetup
         {
             string dir = dirBox.Text.Trim();
             if (dir.Length == 0) return;
-            if (Ops.AppRunning() && MessageBox.Show(this, Info.AppName + " şu an açık. Kurulum için kapatılacak. Devam edilsin mi?", Text,
+            if (Ops.AppRunning() && MessageBox.Show(this, L.T(Info.AppName + " şu an açık. Kurulum için kapatılacak. Devam edilsin mi?",
+                    Info.AppName + " is currently running. It will be closed for setup. Continue?"), Text,
                     MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return;
 
             installBtn.Enabled = cancelBtn.Enabled = browseBtn.Enabled = false;
-            statusLabel.ForeColor = Muted; statusLabel.Text = "Kuruluyor…"; Refresh();
+            statusLabel.ForeColor = Muted; statusLabel.Text = L.T("Kuruluyor…", "Installing…"); Refresh();
             try
             {
                 Cursor = Cursors.WaitCursor;
                 Ops.Install(dir, chkDesktop.Checked, chkStart.Checked, chkAuto.Checked);
                 done = true;
                 statusLabel.ForeColor = Ok;
-                statusLabel.Text = "✓ Kurulum tamamlandı." + (chkDesktop.Checked ? " Masaüstündeki \"" + Info.AppName + "\" kısayoluyla açabilirsin." : "");
-                installBtn.Text = "Bitir"; installBtn.Enabled = true; cancelBtn.Visible = false;
+                statusLabel.Text = L.T("✓ Kurulum tamamlandı.", "✓ Setup complete.") + (chkDesktop.Checked
+                    ? L.T(" Masaüstündeki \"" + Info.AppName + "\" kısayoluyla açabilirsin.", " You can open it with the \"" + Info.AppName + "\" shortcut on your desktop.")
+                    : "");
+                installBtn.Text = L.T("Bitir", "Finish"); installBtn.Enabled = true; cancelBtn.Visible = false;
                 foreach (var c in new[] { chkDesktop, chkStart, chkAuto }) c.Enabled = false;
                 dirBox.ReadOnly = true;
             }
             catch (Exception ex)
             {
-                statusLabel.ForeColor = Warn; statusLabel.Text = "Kurulum başarısız: " + ex.Message;
+                statusLabel.ForeColor = Warn; statusLabel.Text = L.T("Kurulum başarısız: ", "Setup failed: ") + ex.Message;
                 installBtn.Enabled = cancelBtn.Enabled = browseBtn.Enabled = true;
             }
             finally { Cursor = Cursors.Default; }
@@ -323,7 +351,7 @@ namespace KlavyeRGBSetup
                 }
                 using (var dim = new LinearGradientBrush(r, Color.FromArgb(150, 10, 10, 16), Color.FromArgb(60, 10, 10, 16), 0f)) g.FillRectangle(dim, r);
                 using (var f1 = new Font("Segoe UI Semibold", 18f)) TextRenderer.DrawText(g, Info.AppName, f1, new Point(22, 18), Color.White);
-                using (var f2 = new Font("Segoe UI", 9.5f)) TextRenderer.DrawText(g, "Sürüm " + Info.Version + "  ·  Kurulum", f2, new Point(25, 58), Color.FromArgb(230, 255, 255, 255));
+                using (var f2 = new Font("Segoe UI", 9.5f)) TextRenderer.DrawText(g, L.T("Sürüm ", "Version ") + Info.Version + L.T("  ·  Kurulum", "  ·  Setup"), f2, new Point(25, 58), Color.FromArgb(230, 255, 255, 255));
             }
         }
     }
@@ -342,6 +370,7 @@ namespace KlavyeRGBSetup
                 if (s == "/uninstall" || s == "-uninstall") uninstall = true;
                 if (s == "/silent" || s == "-silent" || s == "/s") silent = true;
             }
+            L.Detect();
             try { SetProcessDPIAware(); } catch { }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
@@ -350,7 +379,7 @@ namespace KlavyeRGBSetup
 
             if (!Environment.Is64BitOperatingSystem)
             {
-                MessageBox.Show(Info.AppName + " 64 bit Windows gerektirir.", Info.AppName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(L.T(Info.AppName + " 64 bit Windows gerektirir.", Info.AppName + " requires 64-bit Windows."), Info.AppName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 2;
             }
             if (silent)

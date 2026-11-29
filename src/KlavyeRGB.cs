@@ -21,15 +21,15 @@ using System.Reflection;
 [assembly: AssemblyCompany("FeLic")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 FeLic")]
 [assembly: AssemblyDescription("Clevo tabanlı laptoplar için klavye RGB efektleri")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace KlavyeRGB
 {
     static class AppInfo
     {
         public const string Name = "Klavye RGB Stüdyo";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
         public static string DataDir
         {
             get
@@ -37,6 +37,18 @@ namespace KlavyeRGB
                 string d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KlavyeRGB");
                 Directory.CreateDirectory(d); return d;
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ Dil (Türkçe / İngilizce)
+    static class L
+    {
+        public static bool En;
+        public static string Code { get { return En ? "en" : "tr"; } }
+        public static string T(string tr, string en) { return En ? en : tr; }
+        public static string SystemDefault
+        {
+            get { return System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? "tr" : "en"; }
         }
     }
 
@@ -72,20 +84,25 @@ namespace KlavyeRGB
             string dll = FindDll(exeDir);
             if (dll == null)
             {
-                Error = "Bu bilgisayarda Clevo klavye kütüphanesi (InsydeDCHU.dll) bulunamadı.\n\n" +
-                        "Program, Clevo tabanlı laptoplarda (Monster Abra, bazı Tulpar modelleri vb.) çalışır ve laptopun kendi sürücüsünü kullanır.\n\n" +
-                        "• Laptop üreticinizin sitesinden 'Control Center' ve klavye sürücülerini kurun.\n" +
-                        "• Kuruluysa ve yine çalışmıyorsa, tanılama raporunu oluşturup geliştiriciye gönderin.";
+                Error = L.T(
+                    "Bu bilgisayarda Clevo klavye kütüphanesi (InsydeDCHU.dll) bulunamadı.\n\n" +
+                    "Program, Clevo tabanlı laptoplarda (Monster Abra, bazı Tulpar modelleri vb.) çalışır ve laptopun kendi sürücüsünü kullanır.\n\n" +
+                    "• Laptop üreticinizin sitesinden 'Control Center' ve klavye sürücülerini kurun.\n" +
+                    "• Kuruluysa ve yine çalışmıyorsa, tanılama raporunu oluşturup geliştiriciye gönderin.",
+                    "The Clevo keyboard library (InsydeDCHU.dll) was not found on this computer.\n\n" +
+                    "This app works on Clevo-based laptops (Monster Abra, some Tulpar models, etc.) and uses the laptop's own driver.\n\n" +
+                    "• Install 'Control Center' and the keyboard drivers from your laptop manufacturer's website.\n" +
+                    "• If they are installed and it still doesn't work, create a diagnostic report and send it to the developer.");
                 return false;
             }
             IntPtr h = LoadLibrary(dll);
             if (h == IntPtr.Zero)
             {
-                Error = "InsydeDCHU.dll yüklenemedi (hata " + Marshal.GetLastWin32Error() + "):\n" + dll;
+                Error = L.T("InsydeDCHU.dll yüklenemedi (hata ", "Could not load InsydeDCHU.dll (error ") + Marshal.GetLastWin32Error() + "):\n" + dll;
                 return false;
             }
             IntPtr p = GetProcAddress(h, "SetDCHU_Data");
-            if (p == IntPtr.Zero) { Error = "SetDCHU_Data fonksiyonu bulunamadı:\n" + dll; return false; }
+            if (p == IntPtr.Zero) { Error = L.T("SetDCHU_Data fonksiyonu bulunamadı:\n", "SetDCHU_Data function not found:\n") + dll; return false; }
             setFn = (SetDchuFn)Marshal.GetDelegateForFunctionPointer(p, typeof(SetDchuFn));
             IntPtr g = GetProcAddress(h, "GetDCHU_Data_Integer");
             if (g != IntPtr.Zero) getIntFn = (GetIntFn)Marshal.GetDelegateForFunctionPointer(g, typeof(GetIntFn));
@@ -195,7 +212,7 @@ namespace KlavyeRGB
             get
             {
                 string m = Manufacturer, p = Model;
-                if (m.Length == 0 && p.Length == 0) return "Bilinmeyen laptop";
+                if (m.Length == 0 && p.Length == 0) return L.T("Bilinmeyen laptop", "Unknown laptop");
                 if (p.StartsWith(m, StringComparison.OrdinalIgnoreCase)) return p;
                 return (m + " " + p).Trim();
             }
@@ -204,27 +221,29 @@ namespace KlavyeRGB
         public static string BuildReport()
         {
             var sb = new StringBuilder();
-            sb.AppendLine(AppInfo.Name + " " + AppInfo.Version + " - tanılama raporu");
-            sb.AppendLine("Tarih: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            // Rapor geliştiriciye gider; her dilde aynı (İngilizce) biçimde yazılır.
+            sb.AppendLine(AppInfo.Name + " " + AppInfo.Version + " - diagnostic report");
+            sb.AppendLine("Date         : " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            sb.AppendLine("UI language  : " + L.Code);
             sb.AppendLine();
-            sb.AppendLine("Üretici      : " + Manufacturer);
+            sb.AppendLine("Manufacturer : " + Manufacturer);
             sb.AppendLine("Model        : " + Model);
-            sb.AppendLine("Anakart      : " + Bios("BaseBoardManufacturer") + " " + Bios("BaseBoardProduct"));
+            sb.AppendLine("Baseboard    : " + Bios("BaseBoardManufacturer") + " " + Bios("BaseBoardProduct"));
             sb.AppendLine("BIOS         : " + Bios("BIOSVendor") + " " + Bios("BIOSVersion") + " (" + Bios("BIOSReleaseDate") + ")");
             sb.AppendLine("Windows      : " + Environment.OSVersion.VersionString + (Environment.Is64BitOperatingSystem ? " x64" : " x86"));
             sb.AppendLine();
-            sb.AppendLine("InsydeDCHU   : " + (Kb.Ready ? Kb.DllPath : "BULUNAMADI"));
-            sb.AppendLine("Bölge ayarı  : " + Kb.Zones);
+            sb.AppendLine("InsydeDCHU   : " + (Kb.Ready ? Kb.DllPath : "NOT FOUND"));
+            sb.AppendLine("Zones        : " + Kb.Zones);
             if (Kb.Ready)
             {
                 foreach (int c in new[] { 70, 82, 96, 122 })
                 {
                     try { sb.AppendLine("DCHU " + c.ToString().PadLeft(3) + "     : 0x" + Kb.GetInt(c).ToString("X8")); }
-                    catch (Exception ex) { sb.AppendLine("DCHU " + c + " hata: " + ex.Message); }
+                    catch (Exception ex) { sb.AppendLine("DCHU " + c + " error: " + ex.Message); }
                 }
             }
             sb.AppendLine();
-            sb.AppendLine("İlgili aygıtlar (klavye / HID / ACPI):");
+            sb.AppendLine("Related devices (keyboard / HID / ACPI):");
             try
             {
                 using (var s = new ManagementObjectSearcher("SELECT Name, PNPDeviceID FROM Win32_PnPEntity"))
@@ -241,9 +260,9 @@ namespace KlavyeRGB
                         if (interesting) sb.AppendLine("  " + name + "  |  " + id);
                     }
             }
-            catch (Exception ex) { sb.AppendLine("  (aygıt listesi alınamadı: " + ex.Message + ")"); }
+            catch (Exception ex) { sb.AppendLine("  (could not list devices: " + ex.Message + ")"); }
             sb.AppendLine();
-            sb.AppendLine("ITE tuş-başı RGB denetleyicisi: " + (HasIteController() ? "VAR (henüz desteklenmiyor)" : "yok"));
+            sb.AppendLine("ITE per-key RGB controller: " + (HasIteController() ? "PRESENT (not supported yet)" : "none"));
             return sb.ToString();
         }
 
@@ -266,12 +285,13 @@ namespace KlavyeRGB
                 string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "KlavyeRGB-tanilama.txt");
                 File.WriteAllText(path, text, Encoding.UTF8);
                 try { Clipboard.SetText(text); } catch { }
-                MessageBox.Show(owner, "Tanılama raporu masaüstüne kaydedildi ve panoya kopyalandı:\n\n" + path +
-                    "\n\nBu raporu geliştiriciye gönderebilirsin. Raporda kişisel bilgi yoktur; sadece laptop modeli ve donanım kimlikleri bulunur.",
+                MessageBox.Show(owner, L.T("Tanılama raporu masaüstüne kaydedildi ve panoya kopyalandı:\n\n", "The diagnostic report was saved to your desktop and copied to the clipboard:\n\n") + path +
+                    L.T("\n\nBu raporu geliştiriciye gönderebilirsin. Raporda kişisel bilgi yoktur; sadece laptop modeli ve donanım kimlikleri bulunur.",
+                        "\n\nYou can send this report to the developer. It contains no personal information, only the laptop model and hardware IDs."),
                     AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 Process.Start("notepad.exe", "\"" + path + "\"");
             }
-            catch (Exception ex) { MessageBox.Show(owner, "Rapor oluşturulamadı: " + ex.Message, AppInfo.Name); }
+            catch (Exception ex) { MessageBox.Show(owner, L.T("Rapor oluşturulamadı: ", "Could not create the report: ") + ex.Message, AppInfo.Name); }
         }
     }
 
@@ -284,11 +304,18 @@ namespace KlavyeRGB
 
     static class FxInfo
     {
-        public static readonly string[] Names = {
+        static readonly string[] NamesTr = {
             "Sabit Renk", "Gökkuşağı", "Sıralı Gökkuşağı", "Nefes", "Renk Geçişi", "Yanıp Sönme", "Kalp Atışı",
             "Rastgele", "Dans", "Flaş", "Tempo",
             "Yazarken Parla", "Tuş Gökkuşağı", "Tuş Gökkuşağı Parla", "CPU Yükü", "Ekran Rengi", "Ateş", "Polis"
         };
+        static readonly string[] NamesEn = {
+            "Static", "Rainbow", "Stepped Rainbow", "Breathing", "Color Fade", "Blink", "Heartbeat",
+            "Random", "Dance", "Flash", "Tempo",
+            "Typing Glow", "Key Rainbow", "Key Rainbow Glow", "CPU Load", "Screen Color", "Fire", "Police"
+        };
+        public static string[] Names { get { return L.En ? NamesEn : NamesTr; } }
+        public static string[] Hints { get { return L.En ? HintsEn : HintsTr; } }
         // Gökkuşağı sırası: kırmızı, turuncu, sarı, yeşil, mavi, lacivert, mor
         public static readonly Color[] Rainbow = {
             Color.FromArgb(255, 0, 0), Color.FromArgb(255, 90, 0), Color.FromArgb(255, 210, 0), Color.FromArgb(0, 255, 0),
@@ -298,7 +325,27 @@ namespace KlavyeRGB
         {
             Fx f = (Fx)m; return f == Fx.Yazarken || f == Fx.TusGokkusagi || f == Fx.TusParla;
         }
-        public static readonly string[] Hints = {
+        static readonly string[] HintsEn = {
+            "A steady light in your chosen color.",
+            "Smooth transition through all colors.",
+            "Red → orange → yellow → green → blue → indigo → violet, step by step.",
+            "Your chosen color slowly fades in and out.",
+            "Cycles through the colors in your palette.",
+            "Your chosen color blinks on and off.",
+            "A double-beat heart rhythm in your chosen color.",
+            "Smooth transitions between random colors.",
+            "Fast, random color changes (disco).",
+            "Flashes of random colors that glow and fade.",
+            "A light that pulses to a beat; the color shifts on every beat.",
+            "Lights up on every key press, then fades.",
+            "Every key press switches to the next rainbow color.",
+            "Every key press flashes the next rainbow color, then fades.",
+            "Green when the CPU is idle, turning red as the load rises.",
+            "Mirrors the dominant color on your screen onto the keyboard.",
+            "Flickering fire / candle light.",
+            "Red and blue emergency lights."
+        };
+        static readonly string[] HintsTr = {
             "Seçtiğin renkte sabit ışık.",
             "Tüm renkler arasında yumuşak geçiş.",
             "Kırmızı → turuncu → sarı → yeşil → mavi → lacivert → mor, adım adım.",
@@ -318,7 +365,7 @@ namespace KlavyeRGB
             "Titreyen ateş / mum ışığı.",
             "Kırmızı-mavi çakar."
         };
-        public static int Count { get { return Names.Length; } }
+        public static int Count { get { return NamesTr.Length; } }
         public static bool UsesBaseColor(int m)
         {
             Fx f = (Fx)m;
@@ -671,6 +718,7 @@ namespace KlavyeRGB
         public Color[] Palette = { Color.FromArgb(255, 0, 80), Color.FromArgb(255, 140, 0), Color.FromArgb(0, 200, 255), Color.FromArgb(140, 0, 255) };
         public bool LightOn = true, TrayOnClose = true;
         public int Zones = 1;
+        public string Lang = L.SystemDefault; // "tr" veya "en"; ilk açılışta Windows diline göre
         string path;
 
         // Ayarlar %APPDATA%\KlavyeRGB\ayarlar.ini içinde tutulur (program Program Files'a kurulsa da çalışsın diye).
@@ -700,6 +748,7 @@ namespace KlavyeRGB
                         case "acik": s.LightOn = v != "0"; break;
                         case "tepsi": s.TrayOnClose = v != "0"; break;
                         case "bolge": s.Zones = n == 3 ? 3 : 1; break;
+                        case "dil": if (v == "tr" || v == "en") s.Lang = v; break;
                     }
                 }
             }
@@ -715,7 +764,8 @@ namespace KlavyeRGB
                 File.WriteAllLines(path, new[] {
                     "mod=" + Mode, "parlaklik=" + Brightness, "hiz=" + Speed, "renk=" + ColorUtil.Hex(BaseColor),
                     "palet=" + string.Join(",", pal.ToArray()), "acik=" + (LightOn ? 1 : 0), "tepsi=" + (TrayOnClose ? 1 : 0),
-                    "bolge=" + Zones
+                    "bolge=" + Zones,
+                    "dil=" + Lang
                 }, Encoding.UTF8);
             }
             catch { }
@@ -865,10 +915,10 @@ namespace KlavyeRGB
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         const string RunName = "KlavyeRGB";
 
-        public MainForm(bool startHidden)
+        public MainForm(Settings loaded, bool startHidden)
         {
             allowShow = !startHidden;
-            settings = Settings.Load(AppInfo.DataDir, AppDomain.CurrentDomain.BaseDirectory);
+            settings = loaded;
             Kb.Zones = settings.Zones;
 
             SuspendLayout();
@@ -889,27 +939,34 @@ namespace KlavyeRGB
             fPrevTitle = new Font("Segoe UI Semibold", 15f);
 
             AddLabel("Klavye RGB Stüdyo", 18, 14, fTitle, Theme.Text);
-            AddLabel(SysInfo.DisplayName + " · Clevo klavye ışığı", 21, 52, fSub, Theme.Muted);
+            AddLabel(SysInfo.DisplayName + L.T(" · Clevo klavye ışığı", " · Clevo keyboard lighting"), 21, 52, fSub, Theme.Muted);
 
-            AddLabel("EFEKTLER", 20, 92, fSection, Theme.Muted);
+            // Dil düğmesi: diğer dili gösterir, tıklayınca program o dilde yeniden açılır
+            var langBtn = new ModeButton(); langBtn.Text = L.T("🌐 English", "🌐 Türkçe"); langBtn.Font = fSmall;
+            langBtn.Location = new Point(342, 20); langBtn.Size = new Size(108, 30);
+            langBtn.Click += delegate { SwitchLanguage(); };
+            Controls.Add(langBtn);
+
+            AddLabel(L.T("EFEKTLER", "EFFECTS"), 20, 92, fSection, Theme.Muted);
             BuildModeButtons(0, FxInfo.Count - 1, 20, 114);
 
             hint = AddLabel("", 20, 394, fSmall, Theme.Muted);
             hint.AutoSize = false; hint.Size = new Size(430, 40);
 
-            AddLabel("KLAVYE TİPİ", 20, 446, fSection, Theme.Muted);
-            chkZones = MakeCheck("3 bölgeli klavye (sol / orta / sağ)", 20, 466, settings.Zones == 3);
+            AddLabel(L.T("KLAVYE TİPİ", "KEYBOARD TYPE"), 20, 446, fSection, Theme.Muted);
+            chkZones = MakeCheck(L.T("3 bölgeli klavye (sol / orta / sağ)", "3-zone keyboard (left / center / right)"), 20, 466, settings.Zones == 3);
             chkZones.CheckedChanged += delegate
             {
                 settings.Zones = chkZones.Checked ? 3 : 1; Kb.Zones = settings.Zones; engine.Dirty = true; QueueSave();
             };
-            var zoneNote = AddLabel("Klavyende ışık bölgelere ayrılıyorsa işaretle; gökkuşağı bölgeler arasında akar.", 38, 490, fSmall, Theme.Muted);
+            var zoneNote = AddLabel(L.T("Klavyende ışık bölgelere ayrılıyorsa işaretle; gökkuşağı bölgeler arasında akar.",
+                "Check this if your keyboard has lighting zones; rainbows flow across them."), 38, 490, fSmall, Theme.Muted);
             zoneNote.AutoSize = false; zoneNote.Size = new Size(412, 20);
 
-            var diagBtn = new ModeButton(); diagBtn.Text = "Tanılama raporu"; diagBtn.Font = fSmall;
+            var diagBtn = new ModeButton(); diagBtn.Text = L.T("Tanılama raporu", "Diagnostic report"); diagBtn.Font = fSmall;
             diagBtn.Location = new Point(20, 522); diagBtn.Size = new Size(138, 34); diagBtn.Click += delegate { SysInfo.SaveReport(this); };
             Controls.Add(diagBtn);
-            var aboutBtn = new ModeButton(); aboutBtn.Text = "Hakkında"; aboutBtn.Font = fSmall;
+            var aboutBtn = new ModeButton(); aboutBtn.Text = L.T("Hakkında", "About"); aboutBtn.Font = fSmall;
             aboutBtn.Location = new Point(164, 522); aboutBtn.Size = new Size(138, 34); aboutBtn.Click += delegate { ShowAbout(); };
             Controls.Add(aboutBtn);
 
@@ -917,7 +974,7 @@ namespace KlavyeRGB
             preview = new Preview(); preview.Location = new Point(470, 20); preview.Size = new Size(410, 150);
             preview.TitleFont = fPrevTitle; preview.SubFont = fSub; Controls.Add(preview);
 
-            AddLabel("RENK", 470, 188, fSection, Theme.Muted);
+            AddLabel(L.T("RENK", "COLOR"), 470, 188, fSection, Theme.Muted);
             mainSwatch = new Swatch(); mainSwatch.Big = true; mainSwatch.Location = new Point(470, 210); mainSwatch.Size = new Size(58, 58);
             mainSwatch.Click += delegate { PickColor(); }; Controls.Add(mainSwatch);
             hexLabel = AddLabel("", 470, 272, fSmall, Theme.Muted);
@@ -934,11 +991,12 @@ namespace KlavyeRGB
                 s.Click += delegate { SetBaseColor(c); };
                 Controls.Add(s);
             }
-            var customBtn = new ModeButton(); customBtn.Text = "Özel renk…"; customBtn.Font = fSmall;
+            var customBtn = new ModeButton(); customBtn.Text = L.T("Özel renk…", "Custom color…"); customBtn.Font = fSmall;
             customBtn.Location = new Point(756, 210); customBtn.Size = new Size(124, 60); customBtn.Click += delegate { PickColor(); };
             Controls.Add(customBtn);
 
-            AddLabel("GEÇİŞ PALETİ  ·  Renk Geçişi efekti için, değiştirmek için tıkla", 470, 300, fSection, Theme.Muted);
+            AddLabel(L.T("GEÇİŞ PALETİ  ·  Renk Geçişi efekti için, değiştirmek için tıkla",
+                "FADE PALETTE  ·  used by Color Fade, click a color to change it"), 470, 300, fSection, Theme.Muted);
             for (int i = 0; i < 4; i++)
             {
                 var s = new Swatch(); s.SetValue(settings.Palette[i]);
@@ -947,22 +1005,22 @@ namespace KlavyeRGB
                 palSwatches[i] = s; Controls.Add(s);
             }
 
-            AddLabel("PARLAKLIK", 470, 370, fSection, Theme.Muted);
+            AddLabel(L.T("PARLAKLIK", "BRIGHTNESS"), 470, 370, fSection, Theme.Muted);
             brightLabel = AddLabel("", 830, 370, fSmall, Theme.Text);
             brightBar = MakeBar(0, 255, settings.Brightness, 464, 388);
             brightBar.TickFrequency = 32;
             brightBar.ValueChanged += delegate { OnBrightness(); };
 
-            AddLabel("HIZ", 470, 436, fSection, Theme.Muted);
+            AddLabel(L.T("HIZ", "SPEED"), 470, 436, fSection, Theme.Muted);
             speedLabel = AddLabel("", 830, 436, fSmall, Theme.Text);
             speedBar = MakeBar(1, 10, settings.Speed, 464, 454);
             speedBar.ValueChanged += delegate { engine.Speed = speedBar.Value; settings.Speed = speedBar.Value; UpdateLabels(); QueueSave(); };
 
-            chkOn = MakeCheck("Işık açık", 470, 506, settings.LightOn);
+            chkOn = MakeCheck(L.T("Işık açık", "Light on"), 470, 506, settings.LightOn);
             chkOn.CheckedChanged += delegate { settings.LightOn = chkOn.Checked; ApplyBrightness(); SyncTray(); QueueSave(); };
-            chkStartup = MakeCheck("Windows ile başlat", 600, 506, IsStartupEnabled());
+            chkStartup = MakeCheck(L.T("Windows ile başlat", "Start with Windows"), 600, 506, IsStartupEnabled());
             chkStartup.CheckedChanged += delegate { SetStartup(chkStartup.Checked); };
-            chkTray = MakeCheck("Kapatınca tepside çalış", 470, 534, settings.TrayOnClose);
+            chkTray = MakeCheck(L.T("Kapatınca tepside çalış", "Keep running in tray when closed"), 470, 534, settings.TrayOnClose);
             chkTray.CheckedChanged += delegate { settings.TrayOnClose = chkTray.Checked; QueueSave(); };
 
             status = AddLabel("", 20, 572, fSmall, Theme.Muted);
@@ -1022,7 +1080,7 @@ namespace KlavyeRGB
             engine.Mode = m; engine.Dirty = true; settings.Mode = m;
             foreach (var b in modeButtons) b.Selected = b.ModeIndex == m;
             foreach (var it in trayModeItems) it.Checked = (int)it.Tag == m;
-            hint.Text = FxInfo.Hints[m] + (FxInfo.UsesBaseColor(m) ? "  (Seçtiğin rengi kullanır.)" : "");
+            hint.Text = FxInfo.Hints[m] + (FxInfo.UsesBaseColor(m) ? L.T("  (Seçtiğin rengi kullanır.)", "  (Uses your chosen color.)") : "");
             if (FxInfo.UsesKeys(m)) { if (hook == null) hook = new KeyHook(engine.KeyPressed); }
             else if (hook != null) { hook.Dispose(); hook = null; }
             if (save) QueueSave();
@@ -1061,7 +1119,7 @@ namespace KlavyeRGB
         void ApplyBrightness()
         {
             try { Kb.SetBrightness(settings.LightOn ? settings.Brightness : 0); }
-            catch (Exception ex) { status.Text = "Hata: " + ex.Message; }
+            catch (Exception ex) { status.Text = L.T("Hata: ", "Error: ") + ex.Message; }
         }
 
         void UpdateLabels()
@@ -1084,26 +1142,44 @@ namespace KlavyeRGB
             if (changed)
             {
                 preview.Zones = zones; preview.Title = FxInfo.Names[m];
-                preview.Sub = !settings.LightOn ? "Işık kapalı" : zones == 3
+                preview.Sub = !settings.LightOn ? L.T("Işık kapalı", "Light off") : zones == 3
                     ? ColorUtil.Hex(engine.CurrentZone(0)) + "  " + ColorUtil.Hex(engine.CurrentZone(1)) + "  " + ColorUtil.Hex(engine.CurrentZone(2))
                     : ColorUtil.Hex(engine.Current);
                 preview.Invalidate();
             }
             string err = engine.LastError;
-            string st = string.IsNullOrEmpty(err) ? "● Klavyeye bağlı (Clevo DCHU) · v" + AppInfo.Version : "Hata: " + err;
+            string st = string.IsNullOrEmpty(err)
+                ? L.T("● Klavyeye bağlı (Clevo DCHU) · v", "● Connected to keyboard (Clevo DCHU) · v") + AppInfo.Version
+                : L.T("Hata: ", "Error: ") + err;
             if (status.Text != st) status.Text = st;
         }
 
         void ShowAbout()
         {
             MessageBox.Show(this,
-                AppInfo.Name + " " + AppInfo.Version + "\n\n" +
+                AppInfo.Name + " " + AppInfo.Version + "  ·  © 2026 FeLic\nhttps://github.com/cyle16/KlavyeRGB\n\n" + L.T(
                 "Clevo tabanlı laptoplar (Monster Abra, bazı Tulpar modelleri vb.) için klavye ışık efektleri.\n\n" +
                 "Bu program resmi bir Monster veya Clevo uygulaması değildir ve onlarla bağlantılı değildir. " +
                 "Klavyeye, laptopunda kurulu olan Clevo sürücüsü (InsydeDCHU.dll) üzerinden erişir; bu dosya programla birlikte dağıtılmaz.\n\n" +
                 "Yazarken efektleri sadece 'bir tuşa basıldı' bilgisini kullanır; hangi tuşa basıldığını okumaz ve hiçbir şey kaydetmez.\n\n" +
                 "Kullanım tamamen kendi sorumluluğundadır.",
-                "Hakkında", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                "Keyboard lighting effects for Clevo-based laptops (Monster Abra, some Tulpar models, etc.).\n\n" +
+                "This app is not an official Monster or Clevo product and is not affiliated with them. " +
+                "It accesses the keyboard through the Clevo driver (InsydeDCHU.dll) installed on your laptop; that file is not distributed with this app.\n\n" +
+                "The typing effects only use the fact that 'a key was pressed'; they never read which key and record nothing.\n\n" +
+                "Use entirely at your own risk."),
+                L.T("Hakkında", "About"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        // Dili değiştirip programı yeni dilde yeniden başlatır
+        void SwitchLanguage()
+        {
+            settings.Lang = L.En ? "tr" : "en";
+            settings.Save();
+            try { Process.Start(Application.ExecutablePath, "--restart"); }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, Text); return; }
+            exiting = true;
+            Close();
         }
 
         void QueueSave() { if (saveTimer == null) return; saveTimer.Stop(); saveTimer.Start(); }
@@ -1141,10 +1217,10 @@ namespace KlavyeRGB
         void BuildTray()
         {
             trayMenu = new ContextMenuStrip();
-            trayMenu.Items.Add("Göster", null, delegate { ShowFromTray(); });
-            trayOnItem = new ToolStripMenuItem("Işık açık", null, delegate { chkOn.Checked = !chkOn.Checked; });
+            trayMenu.Items.Add(L.T("Göster", "Show"), null, delegate { ShowFromTray(); });
+            trayOnItem = new ToolStripMenuItem(L.T("Işık açık", "Light on"), null, delegate { chkOn.Checked = !chkOn.Checked; });
             trayMenu.Items.Add(trayOnItem);
-            var modes = new ToolStripMenuItem("Efekt");
+            var modes = new ToolStripMenuItem(L.T("Efekt", "Effect"));
             for (int m = 0; m < FxInfo.Count; m++)
             {
                 var it = new ToolStripMenuItem(FxInfo.Names[m]);
@@ -1153,8 +1229,8 @@ namespace KlavyeRGB
             }
             trayMenu.Items.Add(modes);
             trayMenu.Items.Add(new ToolStripSeparator());
-            trayMenu.Items.Add("Çıkış", null, delegate { exiting = true; Close(); });
-            tray = new NotifyIcon(); tray.Icon = Icon; tray.Text = "Klavye RGB Stüdyo"; tray.ContextMenuStrip = trayMenu; tray.Visible = true;
+            trayMenu.Items.Add(L.T("Çıkış", "Exit"), null, delegate { exiting = true; Close(); });
+            tray = new NotifyIcon(); tray.Icon = Icon; tray.Text = AppInfo.Name; tray.ContextMenuStrip = trayMenu; tray.Visible = true;
             tray.DoubleClick += delegate { ShowFromTray(); };
             SyncTray();
         }
@@ -1173,7 +1249,9 @@ namespace KlavyeRGB
             if (!exiting && settings.TrayOnClose && e.CloseReason == CloseReason.UserClosing)
             {
                 e.Cancel = true; Hide();
-                if (!balloonShown) { balloonShown = true; tray.ShowBalloonTip(2500, "Klavye RGB Stüdyo", "Arka planda çalışmaya devam ediyor. Kapatmak için tepsi simgesine sağ tıkla → Çıkış.", ToolTipIcon.Info); }
+                if (!balloonShown) { balloonShown = true; tray.ShowBalloonTip(2500, AppInfo.Name, L.T(
+                    "Arka planda çalışmaya devam ediyor. Kapatmak için tepsi simgesine sağ tıkla → Çıkış.",
+                    "Still running in the background. To quit, right-click the tray icon → Exit."), ToolTipIcon.Info); }
                 return;
             }
             SystemEvents.PowerModeChanged -= OnPowerMode;
@@ -1217,25 +1295,42 @@ namespace KlavyeRGB
         [STAThread]
         static void Main(string[] args)
         {
-            bool created;
-            using (var mtx = new Mutex(true, "KlavyeRGBStudyo_TekKopya", out created))
+            // Dil, herhangi bir mesaj gösterilmeden önce ayarlardan okunur
+            Settings settings = Settings.Load(AppInfo.DataDir, AppDomain.CurrentDomain.BaseDirectory);
+            L.En = settings.Lang == "en";
+            bool restart = Array.IndexOf(args, "--restart") >= 0;
+
+            using (var mtx = new Mutex(false, "KlavyeRGBStudyo_TekKopya"))
             {
-                if (!created) { MessageBox.Show(AppInfo.Name + " zaten çalışıyor (sistem tepsisine bakın).", AppInfo.Name); return; }
-                try { SetProcessDPIAware(); } catch { }
-                Application.EnableVisualStyles();
-                Application.SetCompatibleTextRenderingDefault(false);
-                if (!Kb.Init(AppDomain.CurrentDomain.BaseDirectory))
+                bool owned;
+                // Dil değişikliğinde yeniden başlatılırken eski kopyanın kapanmasını bekle
+                try { owned = mtx.WaitOne(restart ? 8000 : 0); }
+                catch (AbandonedMutexException) { owned = true; }
+                if (!owned)
                 {
-                    string msg = Kb.Error;
-                    if (SysInfo.HasIteController())
-                        msg += "\n\nNot: Bu laptopta tuş başına RGB denetleyicisi (ITE) var. Bu tip klavyeler henüz desteklenmiyor.";
-                    msg += "\n\nTanılama raporu oluşturulsun mu?";
-                    if (MessageBox.Show(msg, AppInfo.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
-                        SysInfo.SaveReport(null);
+                    MessageBox.Show(AppInfo.Name + L.T(" zaten çalışıyor (sistem tepsisine bakın).", " is already running (check the system tray)."), AppInfo.Name);
                     return;
                 }
-                bool tray = Array.IndexOf(args, "--tray") >= 0;
-                Application.Run(new MainForm(tray));
+                try
+                {
+                    try { SetProcessDPIAware(); } catch { }
+                    Application.EnableVisualStyles();
+                    Application.SetCompatibleTextRenderingDefault(false);
+                    if (!Kb.Init(AppDomain.CurrentDomain.BaseDirectory))
+                    {
+                        string msg = Kb.Error;
+                        if (SysInfo.HasIteController())
+                            msg += L.T("\n\nNot: Bu laptopta tuş başına RGB denetleyicisi (ITE) var. Bu tip klavyeler henüz desteklenmiyor.",
+                                       "\n\nNote: This laptop has a per-key RGB controller (ITE). This type of keyboard is not supported yet.");
+                        msg += L.T("\n\nTanılama raporu oluşturulsun mu?", "\n\nCreate a diagnostic report?");
+                        if (MessageBox.Show(msg, AppInfo.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                            SysInfo.SaveReport(null);
+                        return;
+                    }
+                    bool tray = Array.IndexOf(args, "--tray") >= 0;
+                    Application.Run(new MainForm(settings, tray));
+                }
+                finally { mtx.ReleaseMutex(); }
             }
         }
     }

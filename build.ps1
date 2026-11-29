@@ -8,7 +8,7 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path $csc)) { throw ".NET Framework 4 derleyicisi bulunamadı: $csc" }
 
 New-Item -ItemType Directory -Force build | Out-Null
-$version = '1.0.0'
+$version = '1.1.0'
 
 # Uygulama simgesi (yoksa üret)
 $ico = 'src\app.ico'
