@@ -4,6 +4,10 @@ Clevo tabanlı laptoplar (Monster Abra, bazı Monster Tulpar modelleri ve aynı 
 
 Laptopunun kendi yazılımında yalnızca sabit renk varsa, bu program klavyene 18 efekt kazandırır.
 
+**[⬇ İndir (kurulum dosyası)](https://github.com/cyle16/KlavyeRGB/releases/latest)**
+
+![Klavye RGB Stüdyo ekran görüntüsü](docs/ekran.png)
+
 > ⚠️ Bu program **resmi bir Monster veya Clevo uygulaması değildir** ve bu şirketlerle bir bağlantısı yoktur. Kullanım kendi sorumluluğundadır.
 
 ## Efektler
