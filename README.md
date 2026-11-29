@@ -1,5 +1,7 @@
 # Klavye RGB Stüdyo
 
+🇹🇷 Türkçe | [🇬🇧 English](README.en.md)
+
 Clevo tabanlı laptoplar (Monster Abra, bazı Monster Tulpar modelleri ve aynı Clevo altyapısını kullanan diğer markalar) için **klavye RGB efekt programı**.
 
 Laptopunun kendi yazılımında yalnızca sabit renk varsa, bu program klavyene 18 efekt kazandırır.
@@ -72,7 +74,7 @@ Ek araç gerekmez, Windows ile gelen .NET Framework derleyicisi kullanılır:
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-Çıktı: `build\KlavyeRGB.exe` ve dağıtım için `dist\KlavyeRGB-x.y.z.zip`.
+Çıktı: `build\KlavyeRGB.exe`, dağıtım için ise `dist\KlavyeRGB-Kurulum-x.y.z.exe` (kurulum) ve `dist\KlavyeRGB-x.y.z.zip` (taşınabilir).
 
 ## Teknik not
 
