@@ -1,0 +1,36 @@
+name: "✨ Öneri / Feature request"
+description: "Yeni bir efekt, özellik ya da iyileştirme öner. / Suggest a new effect, feature, or improvement."
+title: "[Öneri] "
+labels: ["öneri"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "Ne tür bir öneri? / What kind of suggestion?"
+      options:
+        - "Yeni efekt / New effect"
+        - "Yeni özellik / New feature"
+        - "Arayüz iyileştirmesi / UI improvement"
+        - "Yeni dil / New language"
+        - "Diğer / Other"
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Önerin / Your idea"
+      description: "Ne istiyorsun ve nasıl çalışmalı? Bir efekt öneriyorsan renklerin nasıl değişeceğini anlat. / What do you want and how should it work? For an effect, describe how the colors should change."
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: "Neden faydalı olur? / Why would it be useful?"
+
+  - type: markdown
+    attributes:
+      value: |
+        Not: Çoğu Abra modelinde klavye tek bölgelidir; tuş başına farklı renk gerektiren efektler bu modellerde yapılamaz.
+        Note: On most Abra models the keyboard is single-zone, so effects that need a different color per key aren't possible there.

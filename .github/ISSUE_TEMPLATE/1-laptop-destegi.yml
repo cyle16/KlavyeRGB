@@ -1,0 +1,71 @@
+name: "💻 Laptopumda çalışmıyor / Doesn't work on my laptop"
+description: "Program açılmıyor, klavye ışığı değişmiyor ya da laptopun desteklenmiyor. / The app won't start, the lighting doesn't change, or your laptop isn't supported."
+title: "[Laptop] "
+labels: ["laptop-desteği"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bildirdiğin için teşekkürler! En hızlı çözüm için **tanılama raporunu** eklemen çok önemli.
+        Thanks for reporting! Attaching the **diagnostic report** is the fastest way to get this fixed.
+
+        **Rapor nasıl alınır / How to get the report:**
+        - Program açılıyorsa: sol alttaki **Tanılama raporu** düğmesine bas. / If the app opens: click **Diagnostic report** (bottom left).
+        - Program açılmıyorsa: açılışta çıkan "Tanılama raporu oluşturulsun mu?" sorusuna **Evet** de. / If it doesn't open: answer **Yes** to "Create a diagnostic report?" at startup.
+
+        Rapor masaüstüne `KlavyeRGB-tanilama.txt` olarak kaydedilir ve panoya kopyalanır. Kişisel bilgi içermez; sadece laptop modeli ve donanım kimlikleri vardır.
+        The report is saved to your desktop as `KlavyeRGB-tanilama.txt` and copied to the clipboard. It contains no personal information, only the laptop model and hardware IDs.
+
+  - type: input
+    id: model
+    attributes:
+      label: "Laptop modeli / Laptop model"
+      description: "Örn. / e.g. Monster Abra A5 V17.2, Monster Tulpar T5 V20.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: problem
+    attributes:
+      label: "Sorun ne? / What's the problem?"
+      options:
+        - "Program açılmıyor (InsydeDCHU.dll bulunamadı) / App won't start (InsydeDCHU.dll not found)"
+        - "Program açılıyor ama klavye ışığı değişmiyor / App opens but the lighting doesn't change"
+        - "Bazı efektler ya da renkler yanlış çalışıyor / Some effects or colors behave wrong"
+        - "3 bölgeli klavye seçeneği düzgün çalışmıyor / The 3-zone keyboard option doesn't work right"
+        - "Kurulum sorunu / Installer problem"
+        - "Diğer / Other"
+    validations:
+      required: true
+
+  - type: textarea
+    id: report
+    attributes:
+      label: "Tanılama raporu / Diagnostic report"
+      description: "Panodaki raporu buraya yapıştır (Ctrl+V). / Paste the report from your clipboard here (Ctrl+V)."
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: "Ne oldu? / What happened?"
+      description: "Ne yaptın, ne bekliyordun, ne oldu? Hata mesajı çıktıysa yaz. / What did you do, what did you expect, what happened? Include any error message."
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: "Program sürümü / App version"
+      description: "Pencere başlığında ya da Hakkında penceresinde yazar. / Shown in the window title or the About dialog."
+      placeholder: "1.1.0"
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: "Kontrol listesi / Checklist"
+      options:
+        - label: "Clevo'nun kendi \"LED Keyboard Setting\" uygulaması kapalıyken denedim. / I tried with Clevo's own \"LED Keyboard Setting\" app closed."
+        - label: "Laptopumun Control Center / klavye sürücüleri kurulu. / My laptop's Control Center / keyboard drivers are installed."

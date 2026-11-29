@@ -1,0 +1,64 @@
+name: "🐞 Hata bildirimi / Bug report"
+description: "Program çalışıyor ama bir şey yanlış: çökme, donma, yanlış davranış. / The app runs but something is wrong: a crash, freeze, or wrong behavior."
+title: "[Hata] "
+labels: ["hata"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Laptopunda program hiç çalışmıyorsa lütfen **"Laptopumda çalışmıyor"** şablonunu kullan.
+        If the app doesn't work on your laptop at all, please use the **"Doesn't work on my laptop"** template instead.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: "Hata nedir? / What's the bug?"
+      description: "Kısaca ne yanlış gidiyor? / Briefly, what goes wrong?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Nasıl tekrarlanır? / Steps to reproduce"
+      placeholder: |
+        1. "Ekran Rengi" efektini seç / Select the "Screen Color" effect
+        2. Hızı 10 yap / Set speed to 10
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Ne olmasını bekliyordun? / What did you expect?"
+
+  - type: input
+    id: model
+    attributes:
+      label: "Laptop modeli / Laptop model"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: "Program sürümü / App version"
+      placeholder: "1.1.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: "Nasıl kurdun? / How did you install it?"
+      options:
+        - "Kurulum dosyası / Installer"
+        - "Taşınabilir zip / Portable zip"
+        - "Kaynaktan derledim / Built from source"
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: "Ek bilgi / Additional info"
+      description: "Ekran görüntüsü, hata mesajı ya da tanılama raporu ekleyebilirsin. / You can add screenshots, error messages, or the diagnostic report."
