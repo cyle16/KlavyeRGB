@@ -7,6 +7,7 @@
 [![Downloads](https://img.shields.io/github/downloads/cyle16/KlavyeRGB/total)](https://github.com/cyle16/KlavyeRGB/releases)
 [![Stars](https://img.shields.io/github/stars/cyle16/KlavyeRGB?style=flat)](https://github.com/cyle16/KlavyeRGB/stargazers)
 [![Open issues](https://img.shields.io/github/issues/cyle16/KlavyeRGB)](https://github.com/cyle16/KlavyeRGB/issues)
+[![Open pull requests](https://img.shields.io/github/issues-pr/cyle16/KlavyeRGB)](https://github.com/cyle16/KlavyeRGB/pulls)
 [![Last commit](https://img.shields.io/github/last-commit/cyle16/KlavyeRGB)](https://github.com/cyle16/KlavyeRGB/commits/main)
 
 [🇹🇷 Türkçe](README.md) | 🇬🇧 English
