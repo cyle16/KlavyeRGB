@@ -1,6 +1,7 @@
 # Klavye RGB Stüdyo
 
 [![Sürüm](https://img.shields.io/github/v/release/cyle16/KlavyeRGB?label=s%C3%BCr%C3%BCm)](https://github.com/cyle16/KlavyeRGB/releases/latest)
+[![Sürüm tarihi](https://img.shields.io/github/release-date/cyle16/KlavyeRGB?label=s%C3%BCr%C3%BCm%20tarihi)](https://github.com/cyle16/KlavyeRGB/releases/latest)
 [![Platform: Windows 10 | 11 (x64)](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20(x64)-0078D6)](#kurulum)
 [![Dil: Türkçe | English](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e%20%7C%20English-2EA44F)](README.en.md)
 [![Lisans: MIT](https://img.shields.io/github/license/cyle16/KlavyeRGB?label=lisans)](LICENSE)
