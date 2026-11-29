@@ -1,5 +1,8 @@
 # Klavye RGB Stüdyo
 
+[![License: MIT](https://img.shields.io/github/license/cyle16/KlavyeRGB)](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/cyle16/KlavyeRGB/total)](https://github.com/cyle16/KlavyeRGB/releases)
+
 [🇹🇷 Türkçe](README.md) | 🇬🇧 English
 
 A **keyboard RGB effects app** for Clevo-based laptops (Monster Abra, some Monster Tulpar models, and other brands built on the same Clevo platform).
