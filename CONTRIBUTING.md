@@ -2,7 +2,9 @@
 
 🇹🇷 Türkçe | [🇬🇧 English](#english)
 
-Klavye RGB Stüdyo'ya katkıda bulunmak istediğin için teşekkürler! Kod yazmasan da çok işine yarar katkılar var: yeni bir laptopta test etmek, hata bildirmek, efekt önermek.
+Klavye RGB Stüdyo'ya katkıda bulunmak istediğin için teşekkürler! Kod yazmasan da çok işe yarar katkılar var: yeni bir laptopta test etmek, hata bildirmek, efekt önermek.
+
+Katılan herkesin [davranış kurallarına](CODE_OF_CONDUCT.md) uymasını bekliyoruz.
 
 ## Kod yazmadan katkı
 
@@ -76,6 +78,8 @@ Sürüm numarasını PR'da değiştirme; yeni sürüm çıkarılırken güncelle
 [🇹🇷 Türkçe](#katkı-rehberi--contributing) | 🇬🇧 English
 
 Thanks for wanting to contribute to Klavye RGB Stüdyo! Even without writing code, there's plenty you can do: test on a new laptop, report bugs, suggest effects.
+
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md#english).
 
 ## Contributing without code
 
