@@ -9,6 +9,7 @@
 [![Yıldız](https://img.shields.io/github/stars/cyle16/KlavyeRGB?style=flat&label=y%C4%B1ld%C4%B1z)](https://github.com/cyle16/KlavyeRGB/stargazers)
 [![Açık issue](https://img.shields.io/github/issues-raw/cyle16/KlavyeRGB?label=a%C3%A7%C4%B1k%20issue)](https://github.com/cyle16/KlavyeRGB/issues)
 [![Açık PR](https://img.shields.io/github/issues-pr-raw/cyle16/KlavyeRGB?label=a%C3%A7%C4%B1k%20PR)](https://github.com/cyle16/KlavyeRGB/pulls)
+[![Katkıda bulunanlar](https://img.shields.io/github/contributors/cyle16/KlavyeRGB?label=katk%C4%B1da%20bulunanlar)](https://github.com/cyle16/KlavyeRGB/graphs/contributors)
 [![Son commit](https://img.shields.io/github/last-commit/cyle16/KlavyeRGB?label=son%20commit)](https://github.com/cyle16/KlavyeRGB/commits/main)
 [![Kod dili: C# (.NET Framework 4)](https://img.shields.io/badge/kod%20dili-C%23%20(.NET%20Framework%204)-178600)](CONTRIBUTING.md#geliştirme-ortamı)
 [![Kod boyutu](https://img.shields.io/github/languages/code-size/cyle16/KlavyeRGB?label=kod%20boyutu)](https://github.com/cyle16/KlavyeRGB/tree/main/src)
